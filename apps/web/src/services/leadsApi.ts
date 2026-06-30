@@ -1,48 +1,37 @@
-import type { CreateFollowUpInput, CreateTrialClassInput, LeadSource, LeadStatus, PublicLeadInput, UpdateLeadInput } from "@jjmvp/shared";
-import type { FollowUp, Lead, Metrics, TrialClass } from "../types";
+import type { LeadContract } from "@fitmanager/contracts";
 import { apiRequest } from "./apiClient";
 
-export type ListLeadsParams = {
-  search?: string;
-  status?: LeadStatus | "";
-  source?: LeadSource | "";
-};
+type ApiCollection<T> = { data: T[] };
+type ApiResource<T> = { data: T };
 
-function toQuery(params: ListLeadsParams = {}) {
-  const query = new URLSearchParams();
-  if (params.search) query.set("search", params.search);
-  if (params.status) query.set("status", params.status);
-  if (params.source) query.set("source", params.source);
-  const value = query.toString();
-  return value ? `?${value}` : "";
-}
+export type CreateLeadInput = {
+  academy_id: number;
+  name: string;
+  age?: number;
+  phone: string;
+  source?: string;
+  status?: string;
+  main_goal?: string;
+  interest_reason?: string;
+  previous_experience?: string;
+  physical_limitation?: string;
+  availability?: string;
+  expectation?: string;
+  questions?: string;
+  notes?: string;
+};
 
 export const leadsApi = {
-  createPublicLead(input: PublicLeadInput) {
-    return apiRequest<Lead>("/public/leads", { method: "POST", body: JSON.stringify(input) });
+  async list() {
+    const response = await apiRequest<ApiCollection<LeadContract>>("/leads");
+    return response.data;
   },
-  listLeads(params?: ListLeadsParams) {
-    return apiRequest<Lead[]>(`/admin/leads${toQuery(params)}`);
-  },
-  getLead(id: string) {
-    return apiRequest<Lead>(`/admin/leads/${id}`);
-  },
-  updateLead(id: string, input: UpdateLeadInput | { status: LeadStatus }) {
-    return apiRequest<Lead>(`/admin/leads/${id}`, { method: "PATCH", body: JSON.stringify(input) });
-  },
-  getMetrics() {
-    return apiRequest<Metrics>("/admin/metrics");
-  },
-  createTrialClass(leadId: string, input: CreateTrialClassInput) {
-    return apiRequest<TrialClass>(`/admin/leads/${leadId}/trial-classes`, {
+  async create(input: CreateLeadInput) {
+    const response = await apiRequest<ApiResource<LeadContract>>("/leads", {
       method: "POST",
       body: JSON.stringify(input)
     });
-  },
-  createFollowUp(leadId: string, input: CreateFollowUpInput) {
-    return apiRequest<FollowUp>(`/admin/leads/${leadId}/follow-ups`, {
-      method: "POST",
-      body: JSON.stringify(input)
-    });
+    return response.data;
   }
 };
+

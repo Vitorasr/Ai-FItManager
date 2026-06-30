@@ -1,27 +1,30 @@
 import { useEffect, useState } from "react";
+import { AiAssistantPage } from "./pages/AiAssistantPage";
 import { DashboardPage } from "./pages/DashboardPage";
-import { KanbanPage } from "./pages/KanbanPage";
-import { LeadDetailPage } from "./pages/LeadDetailPage";
 import { LeadsPage } from "./pages/LeadsPage";
 import { LoginPage } from "./pages/LoginPage";
-import { PublicLeadPage } from "./pages/PublicLeadPage";
-import { parseRoute } from "./router";
+import { MetricsPage } from "./pages/MetricsPage";
+import { PaymentsPage } from "./pages/PaymentsPage";
+import { PlansPage } from "./pages/PlansPage";
+import { StudentsPage } from "./pages/StudentsPage";
 
 export function App() {
-  const [route, setRoute] = useState(() => parseRoute());
+  const [path, setPath] = useState(() => window.location.pathname);
 
   useEffect(() => {
-    const handleRouteChange = () => setRoute(parseRoute());
+    const handleRouteChange = () => setPath(window.location.pathname);
     window.addEventListener("popstate", handleRouteChange);
     return () => window.removeEventListener("popstate", handleRouteChange);
   }, []);
 
-  if (route.name === "publicForm") return <PublicLeadPage academySlug={route.academySlug} />;
-  if (route.name === "login") return <LoginPage />;
-  if (route.name === "dashboard") return <DashboardPage />;
-  if (route.name === "leads") return <LeadsPage />;
-  if (route.name === "leadDetail") return <LeadDetailPage id={route.id} />;
-  if (route.name === "kanban") return <KanbanPage />;
+  if (path === "/login") return <LoginPage />;
+  if (path === "/leads") return <LeadsPage />;
+  if (path === "/students") return <StudentsPage />;
+  if (path === "/plans") return <PlansPage />;
+  if (path === "/payments") return <PaymentsPage />;
+  if (path === "/metrics") return <MetricsPage />;
+  if (path === "/ai") return <AiAssistantPage />;
+  if (path === "/" || path === "/dashboard") return <DashboardPage />;
 
   return <LoginPage />;
 }

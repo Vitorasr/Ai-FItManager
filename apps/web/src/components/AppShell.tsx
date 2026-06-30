@@ -1,6 +1,5 @@
-import { Dumbbell, LayoutDashboard, ListChecks, LogOut, PanelsTopLeft } from "lucide-react";
+import { Bot, CreditCard, Dumbbell, LayoutDashboard, ListChecks, LogOut, PieChart, UserRound, WalletCards } from "lucide-react";
 import type React from "react";
-import { navigate } from "../router";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -9,8 +8,17 @@ type AppShellProps = {
 const navItems = [
   { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { path: "/leads", label: "Leads", icon: ListChecks },
-  { path: "/kanban", label: "Kanban", icon: PanelsTopLeft }
+  { path: "/students", label: "Alunos", icon: UserRound },
+  { path: "/plans", label: "Planos", icon: WalletCards },
+  { path: "/payments", label: "Pagamentos", icon: CreditCard },
+  { path: "/metrics", label: "Metricas", icon: PieChart },
+  { path: "/ai", label: "AI", icon: Bot }
 ];
+
+function navigate(path: string) {
+  window.history.pushState({}, "", path);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
 
 export function AppShell({ children }: AppShellProps) {
   const currentPath = window.location.pathname;

@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333/api";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 
 export type ApiErrorPayload = {
   message?: string;
@@ -10,13 +10,13 @@ function isApiErrorPayload(value: unknown): value is ApiErrorPayload {
 }
 
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers
-    }
-  });
+  const headers = new Headers(options.headers);
+
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
 
   const payload = (await response.json().catch(() => null)) as ApiErrorPayload | T | null;
 

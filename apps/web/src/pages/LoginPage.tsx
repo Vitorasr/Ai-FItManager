@@ -1,5 +1,9 @@
 import { Dumbbell } from "lucide-react";
-import { navigate } from "../router";
+
+function navigate(path: string) {
+  window.history.pushState({}, "", path);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
 
 export function LoginPage() {
   return (
