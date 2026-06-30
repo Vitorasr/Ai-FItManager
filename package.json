@@ -1,24 +1,22 @@
 {
-  "name": "jiu-jitsu-academy-mvp",
+  "name": "ai-fitmanager",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/web",
+    "apps/ai",
+    "packages/contracts"
   ],
   "scripts": {
-    "dev": "npm run dev:api",
-    "dev:api": "npm run dev --workspace @jjmvp/api",
-    "dev:web": "npm run dev --workspace @jjmvp/web",
-    "build": "npm run build --workspace @jjmvp/shared && npm run build --workspace @jjmvp/api && npm run build --workspace @jjmvp/web",
-    "lint": "npm run lint --workspace @jjmvp/shared && npm run lint --workspace @jjmvp/api && npm run lint --workspace @jjmvp/web",
-    "typecheck": "npm run typecheck --workspace @jjmvp/shared && npm run typecheck --workspace @jjmvp/api && npm run typecheck --workspace @jjmvp/web",
-    "prisma:generate": "npm run prisma:generate --workspace @jjmvp/api",
-    "prisma:migrate": "npm run prisma:migrate --workspace @jjmvp/api",
-    "migrate": "npm run prisma:migrate",
-    "studio": "npm run studio --workspace @jjmvp/api",
-    "seed": "npm run seed --workspace @jjmvp/api"
+    "dev:web": "npm run dev --workspace @fitmanager/web",
+    "dev:ai": "npm run dev --workspace @fitmanager/ai",
+    "build:web": "npm run build --workspace @fitmanager/contracts && npm run build --workspace @fitmanager/web",
+    "build:ai": "npm run build --workspace @fitmanager/contracts && npm run build --workspace @fitmanager/ai",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
   },
   "devDependencies": {
     "typescript": "^5.5.4"

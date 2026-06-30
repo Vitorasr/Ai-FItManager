@@ -6,3 +6,5 @@ dist
 coverage
 apps/api/prisma/dev.db
 apps/api/prisma/dev.db-journal
+apps/api-legacy/prisma/dev.db
+apps/api-legacy/prisma/dev.db-journal

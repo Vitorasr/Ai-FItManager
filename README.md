@@ -1,134 +1,152 @@
-# MVP Academia de Jiu-Jitsu
+# Ai-FitManager
 
-Monorepo para captacao de interessados e acompanhamento de aula experimental em uma academia de jiu-jitsu.
+Sistema de gestao para academia de jiu-jitsu com backend Laravel, frontend React e core TypeScript para IA, bot e integracoes.
 
 ## Stack
 
-- Frontend: React + Vite + TypeScript
-- Backend: Node.js + TypeScript + Fastify
-- Banco: SQLite
-- ORM: Prisma
-- Validacao: Zod
+- Backend oficial: Laravel API em `apps/backend`
+- Frontend: React + TypeScript + TSX + Vite em `apps/web`
+- AI Core / Bot: Node.js + TypeScript + Fastify + Zod + Pino em `apps/ai`
+- Banco principal: PostgreSQL
+- Cache/fila: Redis
+- IA local/futura: Ollama e OpenAI
+- Contratos: TypeScript + Zod em `packages/contracts`
+- Prompts: Markdown versionado em `packages/prompts`
 
 ## Estrutura
 
 ```txt
 apps/
-  api/    Fastify, Prisma, rotas REST
-  web/    React, Vite, painel e formulario publico
+  backend/     Laravel API
+  web/         React + Vite
+  ai/          AI/Bot Service TypeScript
+  api-legacy/  MVP antigo Node/Fastify isolado
+
 packages/
-  shared/ Schemas Zod e tipos compartilhados
+  contracts/   Schemas Zod e tipos compartilhados
+  prompts/     Prompts versionados
+  shared-legacy/ Contratos antigos isolados
+
+docs/
+  ARCHITECTURE.md
+  ROADMAP.md
+  DEVELOPMENT.md
+  AI_SKILLS.md
+  METRICS.md
+
+infra/
+  docker/
+  nginx/
+  scripts/
 ```
 
-## Banco local
+## Divisao Sistema vs AI
 
-O MVP usa SQLite via Prisma. A URL padrao fica em `apps/api/.env`:
+Laravel e o sistema de registro oficial: regras de negocio, seguranca, financeiro, alunos, matriculas, pagamentos, permissoes e auditoria.
 
-```env
-DATABASE_URL="file:./dev.db"
-PORT=3333
-HOST=0.0.0.0
-CORS_ORIGIN=http://localhost:5173
+React e a interface de operacao.
+
+O AI Service TypeScript resume, classifica, sugere follow-ups, atende bot e prepara payloads validados. Ele nao grava dados criticos diretamente no banco. O Laravel decide e persiste.
+
+## Setup com Docker
+
+```bash
+npm run docker:up
 ```
 
-Com essa configuracao, o arquivo do banco fica em `apps/api/prisma/dev.db`.
+URLs:
 
-Observacao tecnica: o conector SQLite do Prisma 5.22 nao suporta `enum` no `schema.prisma`.
-Por isso `UserRole`, `LeadStatus`, `LeadSource` e `FollowUpType` sao persistidos como `String`
-e validados nos schemas Zod compartilhados em `packages/shared/src/index.ts`.
+- Web: `http://localhost:5173`
+- Laravel API: `http://localhost:8000/api`
+- Laravel health: `http://localhost:8000/api/health`
+- AI Service: `http://localhost:3344`
+- AI health: `http://localhost:3344/health`
+- PostgreSQL: `localhost:5432`
+- Redis: `localhost:6379`
+- Ollama: `http://localhost:11434`
 
-## Instalacao local
+## Setup Manual
+
+Instale dependencias JS:
 
 ```bash
 npm install
-cp .env.example apps/api/.env
-npm run prisma:generate
-npm run migrate
-npm run seed
 ```
 
-Comandos Prisma:
+Backend:
 
 ```bash
-npm run prisma:generate
-npm run migrate
-npm run seed
-npm run studio
+cd apps/backend
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-## Execucao
-
-Em um terminal:
-
-```bash
-npm run dev:api
-```
-
-Em outro terminal:
+Web:
 
 ```bash
 npm run dev:web
 ```
 
-URLs:
-
-- Frontend: `http://localhost:5173`
-- Painel admin: `http://localhost:5173/admin`
-- API: `http://localhost:3333`
-- Healthcheck: `http://localhost:3333/health`
-
-## Prisma Studio
+AI:
 
 ```bash
-npm run studio
+npm run dev:ai
 ```
 
-## Modelo de dados
-
-- `Academy`: academia, contatos, endereco, usuarios e leads.
-- `User`: usuario interno do painel.
-- `Lead`: interessado e respostas principais do formulario.
-- `LeadAnswer`: respostas historicas por pergunta.
-- `TrialClass`: aula experimental 1:1 com `Lead`.
-- `FollowUp`: acompanhamentos 1:N por lead.
-- `LeadEvent`: historico 1:N por lead, com `metadata` como JSON serializado em `String`.
-
-Exemplos de queries Prisma:
-
-- `apps/api/prisma/query-examples.ts`
-
-Seed inicial:
-
-- `apps/api/prisma/seed.ts`
-
-## Docker opcional
-
-Docker Compose nao e obrigatorio para rodar o banco local. Ele existe apenas como alternativa para subir a API em container com SQLite persistido em volume.
+## Comandos
 
 ```bash
-docker compose up --build
-```
-
-## Checks
-
-```bash
+npm run dev:web
+npm run dev:ai
+npm run build:web
+npm run build:ai
 npm run typecheck
-npm run build
-npm run lint
-npm audit --omit=dev
+npm test
+npm run docker:up
+npm run docker:down
 ```
 
-## Fluxo do MVP
+Backend:
 
-1. Interessado preenche o formulario publico em `/`.
-2. API cria `Lead`, `LeadAnswer` e evento de auditoria.
-3. Admin acompanha em `/admin` com metricas e Kanban por status.
-4. Admin abre detalhe do lead, agenda ou registra aula experimental.
-5. Admin registra follow-up, altera status para interessado, matriculado ou perdido.
+```bash
+cd apps/backend
+php artisan migrate
+php artisan test
+```
 
-## Fora do escopo
+## Metricas do Produto
 
-- WhatsApp oficial
-- Pagamento
-- Financeiro
-- Integracao com Next Fit
+O sistema deve acompanhar alunos inscritos, ativos, inativos, novos alunos, cancelamentos, churn, leads, conversoes, receita bruta, receita liquida, MRR, ticket medio, contas a receber, inadimplencia, DRE simplificada, lucro liquido, EBITDA, ROI, CAC, LTV, frequencia media e ocupacao de turmas.
+
+As formulas iniciais estao em `docs/METRICS.md`.
+
+## Fluxo Git para Dois Devs
+
+- `main`: estavel.
+- `develop`: integracao.
+- `feat/system-*`: Laravel e regras do sistema.
+- `feat/web-*`: frontend.
+- `feat/ai-*`: AI service, prompts e contratos.
+- `feat/infra-*`: Docker, deploy e scripts.
+
+Commits:
+
+```txt
+feat(system): add laravel base
+feat(web): add metrics dashboard
+feat(ai): add lead qualification endpoint
+feat(infra): add docker compose services
+docs: add architecture roadmap
+```
+
+## Proximos Passos
+
+1. Implementar auth e permissoes no Laravel.
+2. Consolidar CRUDs de academias, usuarios, leads, alunos, planos e matriculas.
+3. Criar financeiro com pagamentos, despesas, inadimplencia e DRE.
+4. Conectar Laravel ao AI Service com auditoria em `ai_interactions`.
+5. Evoluir providers Ollama/OpenAI e base de conhecimento.
+
