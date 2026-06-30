@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite no Prisma 5.x nao suporta enum nativo no schema.
+// Valores esperados na aplicacao:
+// UserRole: ADMIN, SECRETARIA, PROFESSOR
+// LeadStatus: NOVO, FORMULARIO_ENVIADO, FORMULARIO_RESPONDIDO, AULA_AGENDADA,
+// AULA_REALIZADA, FOLLOW_UP_ENVIADO, INTERESSADO, MATRICULADO, PERDIDO
+// LeadSource: WHATSAPP, INSTAGRAM, INDICACAO, PRESENCIAL, OUTRO
+// FollowUpType: POS_CONTATO, POS_AULA, LEMBRETE, CONVERSAO, REATIVACAO
+
+model User {
+  id           String   @id @default(cuid())
+  academyId   String
+  academy     Academy  @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Academy {
+  id        String  @id @default(cuid())
+  name      String
+  slug      String  @unique
+  phone     String
+  instagram String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+  leads     Lead[]
+}
+
+model Lead {
+  id                 String       @id @default(cuid())
+  academyId          String
+  academy            Academy      @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  name               String
+  age                Int?
+  phone              String
+  source             String       @default("OUTRO")
+  status             String       @default("NOVO")
+  mainGoal           String?
+  interestReason     String?
+  previousExperience String?
+  physicalLimitation String?
+  availability       String?
+  expectation        String?
+  questions          String?
+  notes              String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  answers            LeadAnswer[]
+  trialClass         TrialClass?
+  followUps          FollowUp[]
+  events             LeadEvent[]
+
+  @@index([academyId, status])
+  @@index([phone])
+  @@index([source])
+  @@index([createdAt])
+}
+
+model LeadAnswer {
+  id           String   @id @default(cuid())
+  leadId       String
+  lead         Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  questionKey  String
+  questionText String
+  answer       String
+  createdAt    DateTime @default(now())
+
+  @@index([leadId])
+}
+
+model TrialClass {
+  id           String   @id @default(cuid())
+  leadId       String   @unique
+  lead         Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  scheduledAt DateTime
+  attended     Boolean  @default(false)
+  teacherNotes String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([leadId])
+  @@index([scheduledAt])
+  @@index([attended])
+}
+
+model FollowUp {
+  id        String       @id @default(cuid())
+  leadId    String
+  lead      Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  sentAt    DateTime?
+  response  String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([leadId])
+}
+
+model LeadEvent {
+  id          String   @id @default(cuid())
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type        String
+  description String
+  metadata    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([leadId, createdAt])
+}
