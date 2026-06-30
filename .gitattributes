@@ -1,0 +1,4 @@
+*.sh text eol=lf
+Dockerfile text eol=lf
+infra/docker/** text eol=lf
+

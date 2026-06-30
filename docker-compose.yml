@@ -2,13 +2,16 @@ services:
   backend:
     build:
       context: .
-      dockerfile: apps/backend/Dockerfile
+      dockerfile: infra/docker/backend/Dockerfile
     container_name: fitmanager-backend
     restart: unless-stopped
     environment:
+      APP_NAME: AiFitManager
       APP_ENV: local
       APP_DEBUG: "true"
+      APP_KEY: base64:tNNHSvazFjeW1V9yD3qA8SCMiodpLPbU5tqrglj6+5c=
       APP_URL: http://localhost:8000
+      LOG_CHANNEL: stderr
       DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
@@ -20,14 +23,25 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - postgres
-      - redis
-      - ai
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(file_get_contents('http://127.0.0.1:8000/api/health') === false ? 1 : 0);\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - fitmanager
 
   web:
     build:
       context: .
-      dockerfile: apps/web/Dockerfile
+      dockerfile: infra/docker/web/Dockerfile
     container_name: fitmanager-web
     restart: unless-stopped
     environment:
@@ -36,12 +50,21 @@ services:
     ports:
       - "5173:5173"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - fitmanager
 
   ai:
     build:
       context: .
-      dockerfile: apps/ai/Dockerfile
+      dockerfile: infra/docker/ai/Dockerfile
     container_name: fitmanager-ai
     restart: unless-stopped
     environment:
@@ -56,7 +79,16 @@ services:
     ports:
       - "3344:3344"
     depends_on:
-      - ollama
+      ollama:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3344/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - fitmanager
 
   postgres:
     image: postgres:16-alpine
@@ -70,6 +102,13 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fitmanager -d fitmanager"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - fitmanager
 
   redis:
     image: redis:7-alpine
@@ -77,6 +116,13 @@ services:
     restart: unless-stopped
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - fitmanager
 
   ollama:
     image: ollama/ollama:latest
@@ -86,7 +132,13 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
+    networks:
+      - fitmanager
 
 volumes:
   postgres_data:
   ollama_data:
+
+networks:
+  fitmanager:
+    name: fitmanager-local
