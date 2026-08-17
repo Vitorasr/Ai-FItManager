@@ -12,19 +12,15 @@ services:
       APP_KEY: base64:tNNHSvazFjeW1V9yD3qA8SCMiodpLPbU5tqrglj6+5c=
       APP_URL: http://localhost:8000
       LOG_CHANNEL: stderr
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_DATABASE: fitmanager
-      DB_USERNAME: fitmanager
-      DB_PASSWORD: fitmanager
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/fitmanager.sqlite
       REDIS_HOST: redis
       AI_SERVICE_URL: http://ai:3344
     ports:
       - "8000:8000"
+    volumes:
+      - backend_sqlite_data:/data
     depends_on:
-      postgres:
-        condition: service_healthy
       redis:
         condition: service_healthy
       ai:
@@ -90,26 +86,6 @@ services:
     networks:
       - fitmanager
 
-  postgres:
-    image: postgres:16-alpine
-    container_name: fitmanager-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: fitmanager
-      POSTGRES_USER: fitmanager
-      POSTGRES_PASSWORD: fitmanager
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fitmanager -d fitmanager"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-    networks:
-      - fitmanager
-
   redis:
     image: redis:7-alpine
     container_name: fitmanager-redis
@@ -136,7 +112,7 @@ services:
       - fitmanager
 
 volumes:
-  postgres_data:
+  backend_sqlite_data:
   ollama_data:
 
 networks:

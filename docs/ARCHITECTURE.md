@@ -3,7 +3,7 @@
 O Ai-FitManager sera organizado como um monorepo com tres aplicacoes principais:
 
 ```txt
-React Web -> Laravel API -> PostgreSQL/Redis
+React Web -> Laravel API -> SQLite/Redis
 Laravel API -> AI Service TypeScript
 AI Service -> Ollama/OpenAI/WhatsApp futuramente
 ```
@@ -13,7 +13,7 @@ AI Service -> Ollama/OpenAI/WhatsApp futuramente
 - Laravel API: sistema de registro oficial. Centraliza regras de negocio, seguranca, gestao operacional, financeiro, auditoria, permissoes e persistencia.
 - React Web: interface de operacao para recepcao, comercial, financeiro, gestores e donos da academia.
 - AI Service TypeScript: inteligencia, bot, RAG, automacoes, classificacao, resumo e sugestoes. Nao altera dados criticos diretamente no banco.
-- PostgreSQL: banco principal do sistema de gestao.
+- SQLite: banco principal do sistema de gestao.
 - Redis: cache, filas e suporte a jobs.
 - Ollama/OpenAI: providers de IA para tarefas de linguagem, classificacao, resumo e respostas assistidas.
 
@@ -21,7 +21,7 @@ AI Service -> Ollama/OpenAI/WhatsApp futuramente
 
 1. O operador usa o frontend React em `apps/web`.
 2. O frontend consome a Laravel API em `apps/backend`.
-3. A Laravel API valida dados, aplica regras, salva no PostgreSQL e publica/cacheia trabalho no Redis quando necessario.
+3. A Laravel API valida dados, aplica regras, salva no SQLite e publica/cacheia trabalho no Redis quando necessario.
 4. Quando houver uma tarefa inteligente, Laravel chama o AI Service em `apps/ai`.
 5. O AI Service retorna JSON validado, com resumo, classificacao, sugestao ou resposta.
 6. Laravel decide se a sugestao sera persistida, exibida, descartada ou enviada para aprovacao.

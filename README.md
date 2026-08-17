@@ -7,7 +7,7 @@ Sistema de gestao para academia de jiu-jitsu com backend Laravel, frontend React
 - Backend oficial: Laravel API em `apps/backend`
 - Frontend: React + TypeScript + TSX + Vite em `apps/web`
 - AI Core / Bot: Node.js + TypeScript + Fastify + Zod + Pino em `apps/ai`
-- Banco principal: PostgreSQL
+- Banco principal: SQLite
 - Cache/fila: Redis
 - IA local/futura: Ollama e OpenAI
 - Contratos: TypeScript + Zod em `packages/contracts`
@@ -61,7 +61,6 @@ URLs:
 - Laravel health: `http://localhost:8000/api/health`
 - AI Service: `http://localhost:3344`
 - AI health: `http://localhost:3344/health`
-- PostgreSQL: `localhost:5432`
 - Redis: `localhost:6379`
 - Ollama: `http://localhost:11434`
 
@@ -80,6 +79,7 @@ cd apps/backend
 composer install
 cp .env.example .env
 php artisan key:generate
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 php artisan migrate
 php artisan serve --host=0.0.0.0 --port=8000
 ```

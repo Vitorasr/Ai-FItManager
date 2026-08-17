@@ -6,8 +6,8 @@ RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --opt
 FROM php:8.3-cli-alpine
 WORKDIR /app
 
-RUN apk add --no-cache bash postgresql-dev \
-  && docker-php-ext-install pdo pdo_pgsql
+RUN apk add --no-cache bash sqlite-dev \
+  && docker-php-ext-install pdo pdo_sqlite
 
 COPY --from=vendor /app ./
 COPY infra/docker/backend/entrypoint.sh /usr/local/bin/fitmanager-backend-entrypoint
